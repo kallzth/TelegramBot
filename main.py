@@ -269,4 +269,10 @@ if __name__ == '__main__':
 
   
     print("🤖 Bot is running with all fixes applied!")
+
+    async def error_handler(update, context):
+       logging.error("Bot error: %s", context.error)
+
+    application.add_error_handler(error_handler)
+
     application.run_polling(bootstrap_retries=-1)
