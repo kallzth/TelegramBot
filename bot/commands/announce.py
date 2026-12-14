@@ -14,7 +14,8 @@ async def announce_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     if not context.args:
-        count = get_user_count()
+        #count = get_user_count()
+        count = await asyncio.to_thread(get_user_count)     
         await update.message.reply_text(
             "ANNOUNCEMENT SYSTEM\n"
             "━━━━━━━━━━━━━━━━━━━━\n"
@@ -29,7 +30,8 @@ async def announce_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     message = " ".join(context.args)
-    users = get_all_users()
+    users = await asyncio.to_thread(get_all_users)
+    #get_all_users()
 
     if not users:
         await update.message.reply_text("❌ No users found. Users are tracked when they use /start.")
@@ -79,10 +81,11 @@ async def users_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("❌ You are not authorized to use this command.")
         return
 
-    users = get_all_users()
+    users = await asyncio.to_thread(get_all_users)
+    #users = get_all_users()
 
     if not users:
-        await update.message.reply_text("No users tracked yet.")
+        await update.message.reply_text("No users saved yet. Users are saved when they use the bot.")
         return
 
     response = f"USER STATS\n"

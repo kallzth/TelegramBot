@@ -10,7 +10,9 @@ import logging
 from flask import Flask
 from threading import Thread
 
-from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandler, MessageHandler, filters, InlineQueryHandler
+
+from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandler, MessageHandler, filters, InlineQueryHandler, TypeHandler
+#from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandler, MessageHandler, filters, InlineQueryHandler
 from bot.commands.interview import interview_handler, interview_callback_handler
 
 
@@ -196,6 +198,7 @@ if __name__ == '__main__':
 
    
     # Register all handlers
+    application.add_handler(TypeHandler(Update, track_user_handler), group=-1)
     application.add_handler(CommandHandler('start', start_handler))
     application.add_handler(CommandHandler('summarize', summarize_handler))
     application.add_handler(CommandHandler('prompt', prompt_handler))

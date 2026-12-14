@@ -1,37 +1,39 @@
-import json
-import os
+import asyncio
+import logging
+from telegram import Update
+from telegram.ext import ContextTypes
+from bot.utils.sheets_utils import add_user_if_new, get_all_users_from_sheet
 
-USERS_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "users.json")
+# Remembers users already saved since the last restart,
+# so we don't hit Google Sheets on every message.
+_known_ids = set()
 
-def load_users() -> dict:
-    """Load all tracked users from file."""
-    if not os.path.exists(USERS_FILE):
-        return {}
-    try:
-        with open(USERS_FILE, "r") as f:
-            return json.load(f)
-    except Exception:
-        return {}
 
 def save_user(user_id: int, first_name: str, username: str = None):
-    """Save a user to the tracking file."""
-    users = load_users()
-    users[str(user_id)] = {
-        "first_name": first_name,
-        "username": username or "",
-        "user_id": user_id
-    }
-    try:
-        with open(USERS_FILE, "w") as f:
-            json.dump(users, f, indent=2)
-    except Exception as e:
-        print(f"DEBUG: Failed to save user: {e}")
+    if user_id in _known_ids:
+        return
+    add_user_if_new(user_id, first_name, username)
+    _known_ids.add(user_id)
+
 
 def get_all_users() -> list:
-    """Get all tracked users as a list."""
-    users = load_users()
-    return list(users.values())
+    return get_all_users_from_sheet()
+
 
 def get_user_count() -> int:
-    """Get total number of tracked users."""
-    return len(load_users())
+    return len(get_all_users_from_sheet())
+
+
+async def track_user_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Runs on every update and silently saves the user. Never blocks the bot."""
+    user = update.effective_user
+    chat = update.effective_chat
+
+    # Only real people in private chats can receive announcements
+    if not user or user.is_bot or not chat or chat.type != "private":
+        return
+
+    try:
+        await asyncio.to_thread(save_user, user.id, user.first_name, user.username)
+    except Exception as e:
+        logging.error("Could not track user %s: %s", user.id, e)

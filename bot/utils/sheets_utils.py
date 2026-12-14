@@ -85,3 +85,37 @@ def log_exam_score(course: str, topic: str, is_correct: bool, user: str = "Kalea
     now = datetime.now(ADDIS_TZ).strftime("%Y-%m-%d %H:%M:%S")
     result = "✅ Correct" if is_correct else "❌ Wrong"
     sheet.append_row([now, user, course, topic, result])
+
+def add_user_if_new(user_id: int, first_name: str, username: str = None) -> bool:
+    """Add a user to the 'Users' tab if they aren't already there."""
+    sheet = get_sheet("Users")
+    values = sheet.get_all_values()
+
+    if not values:
+        sheet.append_row(["User ID", "First Name", "Username", "First Seen"])
+        existing = set()
+    else:
+        existing = {row[0] for row in values[1:] if row}
+
+    if str(user_id) in existing:
+        return False
+
+    now = datetime.now(ADDIS_TZ).strftime("%Y-%m-%d %H:%M:%S")
+    sheet.append_row([str(user_id), first_name, username or "", now])
+    return True
+
+
+def get_all_users_from_sheet() -> list:
+    """Return every saved user as a list of dicts."""
+    sheet = get_sheet("Users")
+    values = sheet.get_all_values()
+
+    users = []
+    for row in values[1:]:
+        if row and row[0].strip().isdigit():
+            users.append({
+                "user_id": int(row[0]),
+                "first_name": row[1] if len(row) > 1 else "",
+                "username": row[2] if len(row) > 2 else "",
+            })
+    return users
