@@ -9,12 +9,12 @@ import logging
 
 from flask import Flask
 from threading import Thread
-
+from telegram import Update
 
 from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandler, MessageHandler, filters, InlineQueryHandler, TypeHandler
 #from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandler, MessageHandler, filters, InlineQueryHandler
 from bot.commands.interview import interview_handler, interview_callback_handler
-
+from bot.utils.user_tracker import track_user_handler
 
 from bot.core.config import TELEGRAM_BOT_TOKEN
 from bot.commands.readme import readme_handler
@@ -177,7 +177,7 @@ async def fallback_handler(update: Update, context):
             "💡 Tip: To format your daily plan, type each goal on a new line!"
         )
 
-from telegram import Update
+
 
 if __name__ == '__main__':
     Thread(target=run, daemon=True).start()
